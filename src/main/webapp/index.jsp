@@ -1,6 +1,16 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FundForward</title><link rel="stylesheet" href="css/style.css"></head>
-<body><header class="nav"><a class="brand" href="index.jsp">FundForward</a><nav><a href="campaigns">Explore campaigns</a><a href="create-campaign.jsp">Start a campaign</a></nav></header>
-<main><section class="hero"><div><span class="eyebrow">COMMUNITY POWERED CHANGE</span><h1>Small contributions.<br><span>Big possibilities.</span></h1><p>Discover community projects, support meaningful ideas, and help turn good intentions into real-world impact.</p><div class="actions"><a class="button primary" href="campaigns">Explore campaigns</a><a class="button secondary" href="create-campaign.jsp">Start a campaign</a></div></div>
-<div class="hero-card"><div class="spark">✦</div><span class="eyebrow">THE IDEA</span><h2>Good things happen when we fund them together.</h2><p>Submit an idea, review campaigns, and track contributions in one place.</p></div></section>
-<section class="section"><span class="eyebrow">HOW IT WORKS</span><h2>Make giving feel simple.</h2><div class="features"><article><b>01 · Explore</b><p>Find campaigns and learn about their goals.</p></article><article><b>02 · Submit</b><p>Creators send campaign details for review.</p></article><article><b>03 · Support</b><p>Record contributions to approved campaigns.</p></article></div></section></main><footer>FundForward · Java Web Project · Review 1</footer></body></html>
+<%@ page contentType="text/html;charset=UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<!DOCTYPE html><html><head><title>FundForward</title><link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css"></head>
+<body><header><a class="brand" href="index.jsp">FundForward</a><nav>
+<a href="campaigns">Campaigns</a>
+<c:choose><c:when test="${not empty sessionScope.user}">
+<a href="create-campaign.jsp">Start a Campaign</a><a href="history">My Contributions</a>
+<c:if test="${sessionScope.user.admin}"><a href="admin">Admin</a></c:if>
+<form class="inline" action="logout" method="post"><button>Logout</button></form>
+</c:when><c:otherwise><a href="login.jsp">Login</a><a href="register.jsp">Register</a></c:otherwise></c:choose>
+</nav></header>
+<main class="hero"><p class="eyebrow">IDEAS INTO IMPACT</p><h1>Small contributions.<br>Meaningful change.</h1>
+<p>Discover community projects, support ideas and create campaigns that matter.</p>
+<a class="button" href="campaigns">Explore Campaigns</a>
+<c:if test="${empty sessionScope.user}"><a class="button secondary" href="register.jsp">Join FundForward</a></c:if>
+</main><footer>FundForward · Academic project demonstration</footer></body></html>

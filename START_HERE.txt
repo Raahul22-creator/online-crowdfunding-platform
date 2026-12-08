@@ -1,0 +1,14 @@
+FUND FORWARD REVIEW 2 - START HERE
+
+1. Extract this ZIP.
+2. Open the extracted folder in IntelliJ IDEA or Eclipse as a Maven project.
+3. Run database/schema.sql in MySQL Workbench.
+4. Check DBConnection.java or set DB_URL, DB_USER, DB_PASSWORD.
+5. Run: mvn clean package
+6. Deploy target/fundforward.war to Tomcat 10.1+ webapps.
+7. Open http://localhost:8080/fundforward/
+8. Register users; promote one to ADMIN using the SQL command in README.md.
+9. Test the complete flow before taking screenshots or submitting.
+
+This is a generated starter upgrade based on the FundForward features discussed.
+Run and verify it in your own environment before submission. Contributions are demo records only.

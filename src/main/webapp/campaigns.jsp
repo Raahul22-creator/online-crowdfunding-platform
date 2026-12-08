@@ -1,7 +1,14 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ page import="java.util.List,com.crowdfund.model.Campaign" %>
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Campaigns</title><link rel="stylesheet" href="css/style.css"></head>
-<body><header class="nav"><a class="brand" href="index.jsp">FundForward</a><nav><a href="create-campaign.jsp">Start a campaign</a><a href="index.jsp">Home</a></nav></header><main class="section"><span class="eyebrow">COMMUNITY IDEAS</span><h1>Explore campaigns</h1><div class="campaigns">
-<% List<Campaign> campaigns=(List<Campaign>)request.getAttribute("campaigns"); if(campaigns==null||campaigns.isEmpty()){ %><article class="feature"><h3>No approved campaigns yet</h3><p>Submit a campaign or approve a test record in the database.</p></article><% } else { for(Campaign c:campaigns){ double pct=c.getTargetAmount().signum()==0?0:Math.min(100,c.getRaisedAmount().doubleValue()/c.getTargetAmount().doubleValue()*100); %>
-<article class="campaign-card"><span class="pill">APPROVED</span><h3><%= c.getTitle() %></h3><p><%= c.getDescription() %></p><div class="progress"><span style="width:<%=pct%>%"></span></div><p>₹<%=c.getRaisedAmount()%> raised of ₹<%=c.getTargetAmount()%></p><form class="contribute" method="post" action="contribute"><input type="hidden" name="campaignId" value="<%=c.getId()%>"><input name="amount" type="number" min="1" step="0.01" placeholder="Amount in INR" required><button class="button primary" type="submit">Contribute</button></form></article>
-<% }} %></div></main><footer>FundForward · Review 1</footer></body></html>
+<%@ page contentType="text/html;charset=UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<!DOCTYPE html><html><head><title>Campaigns - FundForward</title><link rel="stylesheet" href="css/style.css"></head><body>
+<header><a class="brand" href="index.jsp">FundForward</a><nav><a href="index.jsp">Home</a><a href="create-campaign.jsp">Start Campaign</a></nav></header>
+<main class="container"><h1>Explore campaigns</h1><c:if test="${param.contributed eq '1'}"><p class="success">Your demo contribution was recorded.</p></c:if>
+<div class="grid"><c:forEach var="c" items="${campaigns}"><article class="card"><span class="tag">APPROVED</span>
+<h2><c:out value="${c.title}"/></h2><p><c:out value="${c.description}"/></p><small>Created by <c:out value="${c.creatorName}"/></small>
+<p><strong>₹<c:out value="${c.raisedAmount}"/></strong> raised of ₹<c:out value="${c.targetAmount}"/></p>
+<div class="bar"><span style="width:${c.progress}%"></span></div><small>${c.progress}% funded</small>
+<c:if test="${not empty sessionScope.user}"><form action="contribute" method="post" class="contribute">
+<input type="hidden" name="campaignId" value="${c.id}"><label>Demo contribution (₹)</label>
+<input type="number" name="amount" min="0.01" step="0.01" required><button class="button">Contribute</button></form></c:if>
+</article></c:forEach></div>
+<c:if test="${empty campaigns}"><p>No approved campaigns yet. Check back soon.</p></c:if></main></body></html>
