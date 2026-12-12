@@ -35,8 +35,8 @@ public class CampaignDAO {
         return list;
     }
 
-    public boolean create(String title, String description, String creator, int creatorId, BigDecimal target)
-            throws SQLException {
+    public boolean create(String title, String description, String creator, int creatorId,
+                          BigDecimal target) throws SQLException {
         String sql = "INSERT INTO campaigns(title,description,creator_name,creator_id,target_amount) VALUES(?,?,?,?,?)";
         try (Connection c = DBConnection.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, title);
@@ -59,12 +59,12 @@ public class CampaignDAO {
     }
 
     public boolean contribute(int campaignId, int userId, BigDecimal amount) throws SQLException {
-        if (campaignId <= 0 || userId <= 0 || amount == null || amount.signum() <= 0 || amount.scale() > 2) {
-            return false;
-        }
+        if (campaignId <= 0 || userId <= 0 || amount == null || amount.signum() <= 0
+                || amount.scale() > 2) return false;
 
         String check = "SELECT id FROM campaigns WHERE id=? AND status='APPROVED' FOR UPDATE";
         String insert = "INSERT INTO contributions(campaign_id,user_id,amount) VALUES(?,?,?)";
+        String update = "UPDATE campaigns SET raised_amount=raised_amount+? WHERE id=? AND status='APPROVED'";
 
         try (Connection c = DBConnection.getConnection()) {
             c.setAutoCommit(false);
@@ -83,10 +83,15 @@ public class CampaignDAO {
                     p.setInt(1, campaignId);
                     p.setInt(2, userId);
                     p.setBigDecimal(3, amount);
-                    p.executeUpdate();
+                    if (p.executeUpdate() != 1) throw new SQLException("Contribution was not recorded.");
                 }
 
-                updateRaisedAmount(c, campaignId, amount);
+                try (PreparedStatement p = c.prepareStatement(update)) {
+                    p.setBigDecimal(1, amount);
+                    p.setInt(2, campaignId);
+                    if (p.executeUpdate() != 1) throw new SQLException("Campaign total was not updated.");
+                }
+
                 c.commit();
                 return true;
             } catch (SQLException | RuntimeException e) {
@@ -97,16 +102,6 @@ public class CampaignDAO {
                 }
                 throw e;
             }
-        }
-    }
-
-    // Kept protected so integration tests can simulate a failure after the history insert.
-    protected void updateRaisedAmount(Connection c, int campaignId, BigDecimal amount) throws SQLException {
-        String sql = "UPDATE campaigns SET raised_amount=raised_amount+? WHERE id=? AND status='APPROVED'";
-        try (PreparedStatement p = c.prepareStatement(sql)) {
-            p.setBigDecimal(1, amount);
-            p.setInt(2, campaignId);
-            if (p.executeUpdate() != 1) throw new SQLException("Campaign funding total was not updated.");
         }
     }
 
